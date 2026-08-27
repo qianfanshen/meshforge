@@ -1,0 +1,21 @@
+{
+  "name": "meshforge",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Browser-native mesh geometry engine with an LLM agent toolchain. Zero runtime dependencies: hand-written WebGL2 renderer, TypeScript half-edge kernel, CSR sparse PCG solver.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --base=/meshforge/",
+    "build:single": "tsc --noEmit && vite build --mode single",
+    "preview": "vite preview",
+    "test": "node --experimental-strip-types --no-warnings test/run.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.4.0",
+    "typescript": "^5.5.0",
+    "vite": "^5.4.0",
+    "vite-plugin-singlefile": "^2.0.2"
+  }
+}

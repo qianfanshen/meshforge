@@ -1,0 +1,5 @@
+node_modules/
+dist/
+dist-single/
+scratch-trajectory.json
+.DS_Store

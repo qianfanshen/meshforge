@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeshForge — 浏览器网格几何引擎 × LLM Agent</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
+  <link rel="stylesheet" href="/src/ui.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand">
+      <span class="logo">MeshForge</span>
+      <span class="tagline">手写 WebGL2 · 零依赖几何内核 · Agent 工具链</span>
+    </div>
+    <div class="model-switch" id="model-switch">
+      <button class="btn" data-model="kitten">Kitten</button>
+      <button class="btn" data-model="horse">Horse</button>
+      <button class="btn" data-model="noisy-sphere">噪声球</button>
+      <button class="btn" data-model="hemisphere">半球</button>
+      <label class="btn btn-ghost file-btn">打开 OBJ<input type="file" id="file-input" accept=".obj" hidden></label>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-ghost" id="undo-btn" title="Ctrl+Z">↩ 撤销</button>
+      <button class="btn btn-ghost" id="export-btn">↓ 导出 OBJ</button>
+      <a class="btn btn-ghost" id="gh-link" href="https://github.com/qianfanshen/meshforge" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </header>
+
+  <main id="layout">
+    <aside id="sidebar">
+      <section class="panel">
+        <h3>交互模式</h3>
+        <div class="seg" id="mode-seg">
+          <button class="seg-btn active" data-mode="view">观察</button>
+          <button class="seg-btn" data-mode="deform">变形 (ARAP)</button>
+        </div>
+        <div id="deform-tools" class="hidden">
+          <div class="seg small" id="brush-seg">
+            <button class="seg-btn active" data-brush="handle">🔴 Handle 笔刷</button>
+            <button class="seg-btn" data-brush="anchor">🟢 锚点笔刷</button>
+          </div>
+          <label class="row">笔刷半径 <input type="range" id="brush-radius" min="0.03" max="0.5" step="0.01" value="0.15"><span id="brush-radius-val">0.15</span></label>
+          <div class="row">
+            <button class="btn" id="clear-constraints">清空约束</button>
+          </div>
+          <p class="hint">笔刷涂 handle(红)与锚点(绿),然后拖拽红色区域实时变形。右键/双指旋转视角。</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Laplacian 平滑</h3>
+        <label class="row">方法
+          <select id="smooth-method">
+            <option value="implicit">隐式 (后向 Euler)</option>
+            <option value="explicit">显式 (归一化流)</option>
+          </select>
+        </label>
+        <label class="row">λ <input type="range" id="smooth-lambda" min="0.5" max="30" step="0.5" value="5"><span id="smooth-lambda-val">5</span></label>
+        <label class="row">迭代 <input type="range" id="smooth-iters" min="1" max="30" step="1" value="3"><span id="smooth-iters-val">3</span></label>
+        <button class="btn btn-primary" id="smooth-run">运行平滑</button>
+      </section>
+
+      <section class="panel">
+        <h3>QEM 简化</h3>
+        <label class="row">目标比例 <input type="range" id="simplify-ratio" min="2" max="90" step="1" value="20"><span id="simplify-ratio-val">20%</span></label>
+        <button class="btn btn-primary" id="simplify-run">运行简化</button>
+      </section>
+
+      <section class="panel">
+        <h3>Tutte 参数化</h3>
+        <label class="row">权重
+          <select id="tutte-weighting">
+            <option value="cotan">cotangent (clamped)</option>
+            <option value="uniform">uniform</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" id="tutte-run">参数化 → 棋盘格</button>
+        <p class="hint">需要开边界网格(试试「半球」,或先用简化打开洞)。闭网格会明确报错。</p>
+      </section>
+
+      <section class="panel">
+        <h3>显示</h3>
+        <label class="row check"><input type="checkbox" id="wireframe-toggle"> 线框叠加</label>
+        <label class="row check"><input type="checkbox" id="checker-toggle"> UV 棋盘格</label>
+      </section>
+
+      <section class="panel" id="log-panel">
+        <h3>操作日志</h3>
+        <div id="op-log"></div>
+      </section>
+    </aside>
+
+    <div id="viewport-wrap">
+      <canvas id="viewport"></canvas>
+      <canvas id="uv-overlay" width="230" height="230" class="hidden"></canvas>
+      <div id="statusbar">
+        <span id="stat-mesh">—</span>
+        <span id="stat-fps">— fps</span>
+      </div>
+    </div>
+
+    <aside id="agent-root"></aside>
+  </main>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
